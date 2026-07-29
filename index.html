@@ -818,7 +818,16 @@ function renderTower(){
 }
 
 function openLesson(id){ STATE.activeLesson = id; render(); }
-function closeLesson(){ if(window.speechSynthesis) window.speechSynthesis.cancel(); STATE.activeLesson = null; render(); }
+function removeModalOverlay(){
+  const existing = document.getElementById('lesson-modal-overlay');
+  if(existing) existing.remove();
+}
+function closeLesson(){
+  if(window.speechSynthesis) window.speechSynthesis.cancel();
+  STATE.activeLesson = null;
+  removeModalOverlay();
+  render();
+}
 
 function speakLesson(id){
   if(!('speechSynthesis' in window)){ alert('Text-to-speech is not supported in this browser.'); return; }
@@ -837,7 +846,9 @@ function renderLessonModal(){
   const dom = domainOf(l.id);
   const sr = STATE.sr[l.id];
   const done = sr && sr.done;
+  removeModalOverlay();
   const overlay = document.createElement('div');
+  overlay.id = 'lesson-modal-overlay';
   overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center;padding:30px 14px;overflow:auto;z-index:50;";
   overlay.innerHTML = `<div class="card" style="max-width:720px;width:100%;border-color:${dom.color};">
     <span class="close-x" onclick="closeLesson()">✕</span>
